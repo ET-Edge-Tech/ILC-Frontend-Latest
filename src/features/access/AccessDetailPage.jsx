@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import PageError from '../../components/ui/PageError.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -26,7 +27,7 @@ export default function AccessDetailPage() {
   const standard = useMemo(() => new Set(data?.defaults?.[person?.role] ?? []), [data, person?.role]);
 
   if (isLoading || !data) return <div className="glass-card mx-auto max-w-3xl rounded-2xl p-10 text-center text-sm font-medium text-gray-700">Loading…</div>;
-  if (isError) return <Alert>{getErrorMessage(error)}</Alert>;
+  if (isError) return <PageError error={error} to="/admin/access" label="Back to the list" />;
   if (!person) {
     return (
       <div className="mx-auto max-w-3xl space-y-3">

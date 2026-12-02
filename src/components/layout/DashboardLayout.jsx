@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import Header from './Header.jsx';
 import Sidebar from './Sidebar.jsx';
 import Toaster from '../ui/Toaster.jsx';
+import ErrorBoundary from '../ErrorBoundary.jsx';
 import { EXTRA_TITLES, flattenNav, isActive, navFor } from './nav.js';
 
 // The app shell. Pages never wrap themselves in this: the router renders them through <Outlet />.
@@ -43,7 +44,9 @@ export default function DashboardLayout() {
         <Header title={title} onMenu={() => setMenuOpen(true)} />
         <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 overflow-y-auto px-4 py-6 focus:outline-none lg:px-16 lg:py-10">
           <h1 className="mb-6 font-serif text-2xl font-semibold text-ilc-purple lg:hidden">{title}</h1>
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <Toaster />

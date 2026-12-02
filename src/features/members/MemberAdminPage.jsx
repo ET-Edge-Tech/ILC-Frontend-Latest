@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarClock, ExternalLink, Mail, Phone } from 'lucide-react';
+import PageError from '../../components/ui/PageError.jsx';
 import Alert from '../../components/ui/Alert.jsx';
-import { getErrorMessage } from '../../lib/api-client.js';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Button from '../../components/ui/Button.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
@@ -359,7 +359,7 @@ export default function MemberAdminPage() {
   const back = () => navigate('/admin/members');
 
   if (isLoading) return <div className="glass-card rounded-2xl p-10 text-center text-sm font-medium text-gray-700">Loading…</div>;
-  if (isError) return <Alert>{getErrorMessage(error)}</Alert>;
+  if (isError) return <PageError error={error} to="/admin/members" label="Back to all members" />;
 
   return (
     <div className="space-y-5">

@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { ChevronRight, Search } from 'lucide-react';
 import Alert from '../../components/ui/Alert.jsx';
@@ -25,7 +26,8 @@ const RISK_FILTER = [
 export default function OpsMembersPage() {
   const { data: members = [], isLoading, isError, error } = useOpsMembers();
   const [text, setText] = useState('');
-  const [risk, setRisk] = useState('');
+  const [params] = useSearchParams();
+  const [risk, setRisk] = useState(() => (['Red', 'Amber', 'Green'].includes(params.get('risk')) ? params.get('risk') : '')); // the overview cards open this filtered
   const [spocId, setSpocId] = useState('');
   const [industry, setIndustry] = useState('');
   const [city, setCity] = useState('');

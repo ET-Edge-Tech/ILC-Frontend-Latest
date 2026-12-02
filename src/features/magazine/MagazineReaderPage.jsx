@@ -6,6 +6,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PageFlip } from 'page-flip';
 import Alert from '../../components/ui/Alert.jsx';
 import Button from '../../components/ui/Button.jsx';
+import { sizeText } from '../../lib/uploads.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { fetchPdf, saveProgress, useDownload, useIssue } from './hooks.js';
 
@@ -86,6 +87,7 @@ export default function MagazineReaderPage() {
   const book = useRef(null);
   const saveTimer = useRef(null);
   const [state, setState] = useState({ phase: 'loading', done: 0, total: 0, error: '' });
+  const [dl, setDl] = useState({ loaded: 0, total: 0 }); // the download, before the pages are drawn
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(0);
   const [zoom, setZoom] = useState(0);
@@ -99,7 +101,7 @@ export default function MagazineReaderPage() {
     let task = null;
     (async () => {
       try {
-        const buffer = await fetchPdf(id);
+        const buffer = await fetchPdf(id, (loaded, total) => !dead && setDl({ loaded, total }));
         task = pdfjs.getDocument({ data: new Uint8Array(buffer) });
         const doc = await task.promise;
         if (dead) return;
@@ -245,10 +247,15 @@ export default function MagazineReaderPage() {
       {loading && !issueError && (
         <div className="glass-card rounded-2xl p-10 text-center" role="status" aria-live="polite">
           <p className="font-serif text-lg font-bold text-ilc-purple">Getting the pages ready…</p>
-          <p className="mt-1 text-sm text-gray-700">{state.total ? 'Almost there' : 'Opening the issue'}</p>
-          {state.total > 0 && (
+          <p className="mt-1 text-sm text-gray-700">
+            {state.total ? 'Almost there' : dl.loaded ? `Downloading the issue: ${sizeText(dl.loaded)}${dl.total ? ` of ${sizeText(dl.total)}` : ''}` : 'Opening the issue'}
+          </p>
+          {(state.total > 0 || dl.loaded > 0) && (
             <div className="mx-auto mt-3 h-1.5 max-w-xs overflow-hidden rounded-full bg-gray-100">
-              <div className="h-full rounded-full bg-ilc-gold transition-all" style={{ width: `${(state.done / state.total) * 100}%` }} />
+              <div
+                className="h-full rounded-full bg-ilc-gold transition-all"
+                style={{ width: `${state.total ? (state.done / state.total) * 100 : dl.total ? Math.min(100, (dl.loaded / dl.total) * 100) : 8}%` }}
+              />
             </div>
           )}
         </div>

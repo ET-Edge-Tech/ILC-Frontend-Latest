@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import PageError from '../../components/ui/PageError.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Switch from '../../components/ui/Switch.jsx';
@@ -287,7 +288,7 @@ export default function EventFormPage() {
       Loading event…
     </div>
   ) : isError ? (
-    <Alert>{getErrorMessage(error)}</Alert>
+    <PageError error={error} to="/admin/events" label="Back to all events" />
   ) : (
     <EventForm
       id={id}

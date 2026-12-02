@@ -313,7 +313,7 @@ function QuickTiles() {
   const { data: glimpses = [] } = useGlimpses();
   const saved = glimpses.filter((g) => g.is_bookmarked).length;
   const tiles = [
-    { to: '/council', label: 'Messages', icon: MessageCircle, badge: unread > 0 ? `${unread} new` : null },
+    { to: '/council?tab=inbox', label: 'Messages', icon: MessageCircle, badge: unread > 0 ? `${unread} new` : null },
     { to: '/resources?section=glimpses&saved=1', label: 'Saved photos', icon: Star, badge: saved ? String(saved) : null },
     { to: '/council', label: 'The Council', icon: Users },
     { to: '/resources', label: 'Knowledge', icon: BookOpen },

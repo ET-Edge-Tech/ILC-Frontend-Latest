@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Film, FileText, ImageIcon, MessageSquare } from 'lucide-react';
+import { Camera, Film, FileText, ImageIcon, MessageSquare } from 'lucide-react';
 import Alert from '../../components/ui/Alert.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { api, getErrorMessage } from '../../lib/api-client.js';
@@ -10,6 +10,7 @@ const KINDS = {
   image: { label: 'Pictures', note: 'Photos, event pictures, Glimpses, covers (public)', Icon: ImageIcon },
   document: { label: 'Documents', note: 'Files on Resources (private)', Icon: FileText },
   video: { label: 'Videos', note: 'Uploaded videos on Resources (private)', Icon: Film },
+  event_photo: { label: 'Member event photos', note: 'Photos members add to an event, waiting for approval (private)', Icon: Camera },
   chat: { label: 'Chat files', note: 'Files sent between members (private)', Icon: MessageSquare },
 };
 
@@ -53,7 +54,7 @@ export default function AdminStoragePage() {
 
       <ul className="space-y-3">
         {(data?.kinds ?? []).map((k) => {
-          const { label, note, Icon } = KINDS[k.kind];
+          const { label, note, Icon } = KINDS[k.kind] ?? { label: k.kind, note: '', Icon: FileText }; // a new kind never breaks the page
           return (
             <li key={k.kind} className="glass-card flex items-center gap-4 rounded-2xl p-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ilc-purple/10 text-ilc-purple">

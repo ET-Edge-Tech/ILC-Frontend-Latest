@@ -20,6 +20,21 @@ const STATUS_OPTIONS = [
   { value: 'APPROVED', label: 'Approved' },
 ];
 
+const MEMBERSHIP_OPTIONS = [
+  { value: '', label: 'Any membership' },
+  { value: 'ending', label: 'Ends in 30 days' },
+  { value: 'expired', label: 'Expired' },
+];
+
+// "ending" and "expired" are worked out the same way as the counts on the Admin overview.
+function matchesMembership(m, which) {
+  if (!which) return true;
+  if (m.role !== 'CEO' || !m.membership_end) return false;
+  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10); // India date
+  const in30 = new Date(new Date(`${today}T00:00:00Z`).getTime() + 30 * 86_400_000).toISOString().slice(0, 10);
+  return which === 'expired' ? m.membership_end < today : m.membership_end >= today && m.membership_end <= in30;
+}
+
 async function exportToExcel(members) {
   const head = ['Name', 'Email', 'Title', 'Role', 'Status', 'Organisation', 'Phone', 'SPOC', 'Membership start', 'Membership end'].map((value) => ({
     value,
@@ -41,7 +56,9 @@ export default function MembersPage() {
   const status = params.get('status') ?? '';
   const [searchText, setSearchText] = useState(params.get('q') ?? '');
   const search = useDebounced(searchText.trim());
-  const { data: members = [], isLoading, isError, error, isFetching } = useMembers({ search, status });
+  const membership = MEMBERSHIP_OPTIONS.some((o) => o.value === params.get('membership')) ? params.get('membership') : '';
+  const { data: everyone = [], isLoading, isError, error, isFetching } = useMembers({ search, status });
+  const members = useMemo(() => everyone.filter((m) => matchesMembership(m, membership)), [everyone, membership]);
   const approveMany = useApproveMany();
   const [selected, setSelected] = useState(() => new Set());
   const navigate = useNavigate();
@@ -53,6 +70,14 @@ export default function MembersPage() {
     const next = new URLSearchParams(params);
     if (value) next.set('status', value);
     else next.delete('status');
+    setParams(next, { replace: true });
+    setSelected(new Set());
+  };
+
+  const setMembership = (value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('membership', value);
+    else next.delete('membership');
     setParams(next, { replace: true });
     setSelected(new Set());
   };
@@ -94,6 +119,7 @@ export default function MembersPage() {
           />
         </div>
         <SelectField className="w-full sm:w-48" aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} options={STATUS_OPTIONS} />
+        <SelectField className="w-full sm:w-48" aria-label="Filter by membership" value={membership} onChange={(e) => setMembership(e.target.value)} options={MEMBERSHIP_OPTIONS} />
         <div className="flex flex-wrap gap-2 xl:ml-auto">
           <Button variant="ghost" className="w-auto border border-gray-200" onClick={doExport} disabled={!members.length}>
             <Download className="h-4 w-4" aria-hidden="true" /> Export
@@ -128,7 +154,7 @@ export default function MembersPage() {
       ) : members.length === 0 ? (
         <div className="glass-card rounded-2xl p-10 text-center">
           <p className="font-serif text-xl font-bold text-ilc-purple">No members found</p>
-          <p className="mt-1 text-sm text-gray-600">{search || status ? 'Try a different search or filter.' : 'Add your first member to get started.'}</p>
+          <p className="mt-1 text-sm text-gray-600">{search || status || membership ? 'Try a different search or filter.' : 'Add your first member to get started.'}</p>
         </div>
       ) : (
         <>

@@ -12,8 +12,14 @@ export function useIssue(id) {
 }
 
 // The PDF as bytes (the server hands it only to signed-in people).
-export async function fetchPdf(id) {
-  return (await api.get(`/magazines/${id}/file`, { responseType: 'arraybuffer' })).data;
+// `onProgress(bytesSoFar, totalBytes)` says how much has arrived (total is 0 if the server did not say).
+export async function fetchPdf(id, onProgress) {
+  const res = await api.get(`/magazines/${id}/file`, {
+    responseType: 'arraybuffer',
+    timeout: 0, // a big issue on a slow line may take a while: the progress bar shows it is working
+    onDownloadProgress: (e) => onProgress?.(e.loaded, e.total ?? 0),
+  });
+  return res.data;
 }
 
 // Remember the last page read. Staff do not keep a place, so nothing is sent for them.

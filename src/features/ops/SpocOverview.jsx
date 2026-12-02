@@ -74,7 +74,7 @@ export default function SpocOverview() {
         {cards.map((c) => {
           const r = RISK[c.key];
           return (
-            <Link key={c.key} to="/spoc/members" className="glass-card flex items-center gap-4 rounded-2xl p-5 transition hover:shadow-md">
+            <Link key={c.key} to={`/spoc/members?risk=${c.key}`} className="glass-card flex items-center gap-4 rounded-2xl p-5 transition hover:shadow-md">
               <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl font-bold ${r.solid}`}>
                 {isLoading ? '–' : (c.value ?? 0)}
               </span>

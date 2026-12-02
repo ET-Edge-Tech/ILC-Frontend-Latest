@@ -52,14 +52,14 @@ const ATTENTION_CARDS = [
     key: 'expiring_30',
     label: 'Renewals due in 30 days',
     icon: CalendarClock,
-    to: '/admin/members',
+    to: '/admin/members?membership=ending',
     tone: 'text-amber-600',
   },
   {
     key: 'expired',
     label: 'Expired memberships',
     icon: TimerOff,
-    to: '/admin/members',
+    to: '/admin/members?membership=expired',
     tone: 'text-red-600',
   },
   {

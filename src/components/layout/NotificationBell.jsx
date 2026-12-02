@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
+import { useAuthStore } from '../../store/auth-store.js';
+import { notificationLink } from './notification-link.js';
 import { timeAgo } from '../../lib/format.js';
 import { useMarkAllRead, useMarkRead, useNotifications } from '../../features/notifications/hooks.js';
 
@@ -21,6 +24,8 @@ export default function NotificationBell() {
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const role = useAuthStore((s) => s.user?.role);
   const boxRef = useRef(null);
   const notifications = data?.notifications ?? [];
   const unread = data?.unread ?? 0;
@@ -77,7 +82,14 @@ export default function NotificationBell() {
                 <li key={n.id}>
                   <button
                     type="button"
-                    onClick={() => !n.is_read && markRead.mutate(n.id)}
+                    onClick={() => {
+                      if (!n.is_read) markRead.mutate(n.id);
+                      const to = notificationLink(n, role);
+                      if (to) {
+                        setOpen(false);
+                        navigate(to);
+                      }
+                    }}
                     className={`flex w-full items-start gap-3 border-b border-gray-50 px-4 py-3 text-left hover:bg-gray-50 ${n.is_read ? '' : 'bg-blue-50/50'}`}
                   >
                     <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[n.type] ?? DOT.general}`} aria-hidden="true" />
